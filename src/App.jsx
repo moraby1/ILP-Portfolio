@@ -294,19 +294,36 @@ const portfolioConfig = {
       }
     }
   },
-  capstone: {
-    title: "ComicSeen: Interactive Digital Comic Platform",
-    subtitle: "Senior Capstone Project (In Progress)",
-    description: "ComicSeen is an immersive web platform designed for independent comic creators and readers. It features a responsive digital reader with smooth panel-to-panel transitions, community discussion boards, and creator monetization tools. Built with React, Node.js, and MongoDB.",
-    status: "Active Development - Final Submission Expected December 2026",
-    deliverables: [
-      {
-        title: "Project Proposal & Architecture Specification",
-        summary: "Detailed system design document outlining frontend component hierarchy, REST API endpoints, database schema, and user authorization workflows.",
-        url: "https://drive.google.com/file/d/1SampleCapstoneProposal/preview"
-      }
-    ]
-  }
+  
+capstone: {
+  title: "ComicSeen: Interactive Digital Comic Platform",
+  subtitle: "Senior Capstone Project",
+  description:
+    "ComicSeen is a web platform connecting independent comedians, event producers, and showgoers. It supports event and show management, ticket creation and sales, secure payments through Stripe Connect, guest checkout, QR-code ticket delivery, and producer check-in with ticket validation. The platform also includes a persistent in-app notification center and email notifications. Built with a modern web stack, the project focuses on simplifying event management and ticket purchasing for independent creators and their audiences.",
+  status: "Active Development - Final Submission Expected December 2026",
+  deliverables: [
+    {
+      type: "video",
+      title: "Final Project Presentation",
+      summary:
+        "Presentation covering the project's objectives, system design, implementation, key features, and testing outcomes.",
+      url: "https://www.youtube.com/embed/eLCAT9DkGa4?si=eOtjNmBgjwLZlq_C"
+    },
+    {
+      title: "Project Proposal",
+      summary:
+        "Project proposal outlining the problem statement, objectives, proposed solution, system requirements, architecture, and implementation plan.",
+      url: "https://drive.google.com/file/d/1G4KCiosv_sLGbdSCfaYDLTzus9VQkoUp/preview"
+    },
+    {
+      title: "Project Testing Report",
+      summary:
+        "Report documenting testing activities, client feedback, test coverage, ticket sales workflows, notification functionality, identified issues, and recommended improvements.",
+      url: "https://drive.google.com/file/d/1QzLcGmbozt2KAzG4P9ZO7G4dVKbWr6UQ/preview"
+    }
+  ]
+}
+
 };
 
 export default function App() {

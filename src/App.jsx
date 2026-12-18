@@ -300,7 +300,7 @@ capstone: {
   subtitle: "Senior Capstone Project",
   description:
     "ComicSeen is a web platform connecting independent comedians, event producers, and showgoers. It supports event and show management, ticket creation and sales, secure payments through Stripe Connect, guest checkout, QR-code ticket delivery, and producer check-in with ticket validation. The platform also includes a persistent in-app notification center and email notifications. Built with a modern web stack, the project focuses on simplifying event management and ticket purchasing for independent creators and their audiences.",
-  status: "Active Development - Final Submission Expected December 2026",
+  status: "COMPLETE",
   deliverables: [
     {
       type: "video",
@@ -310,12 +310,14 @@ capstone: {
       url: "https://www.youtube.com/embed/eLCAT9DkGa4?si=eOtjNmBgjwLZlq_C"
     },
     {
+      type: "pdf",
       title: "Project Proposal",
       summary:
         "Project proposal outlining the problem statement, objectives, proposed solution, system requirements, architecture, and implementation plan.",
       url: "https://drive.google.com/file/d/1G4KCiosv_sLGbdSCfaYDLTzus9VQkoUp/preview"
     },
     {
+      type: "pdf",
       title: "Project Testing Report",
       summary:
         "Report documenting testing activities, client feedback, test coverage, ticket sales workflows, notification functionality, identified issues, and recommended improvements.",
@@ -541,7 +543,18 @@ export default function App() {
         )}
 
         {activeTab === 'capstone' && (
-          <CapstonePage capstone={data.capstone} />
+          <CapstonePage 
+            capstone={data.capstone} 
+            editMode={editMode}
+            onUpdateCapstone={(updatedCapstone) => {
+              setData({
+                ...data,
+                capstone: updatedCapstone
+              });
+
+              showNotification("Capstone updated successfully!");
+            }}
+          />
         )}
 
         {Object.keys(data.courses).includes(activeTab) && (
@@ -1040,7 +1053,36 @@ function CourseDetailPage({ course, editMode, onUpdateCourse }) {
 // ==========================================
 // CAPSTONE PAGE COMPONENT
 // ==========================================
-function CapstonePage({ capstone }) {
+function CapstonePage({ capstone, editMode, onUpdateCapstone }) {
+  const [capstoneData, setCapstoneData] = useState(capstone);
+
+  useEffect(() => {
+    setCapstoneData(capstone);
+  }, [capstone]);
+
+  const handleFieldChange = (field, val) => {
+    const updated = { ...capstoneData, [field]: val };
+    setCapstoneData(updated);
+    onUpdateCapstone(updated);
+  };
+
+  const handleSampleChange = (index, field, val) => {
+    const newDeliverables = [...capstoneData.deliverables];
+
+    newDeliverables[index] = {
+      ...newDeliverables[index],
+      [field]: val
+    };
+
+    const updated = {
+      ...capstoneData,
+      deliverables: newDeliverables
+    };
+
+    setCapstoneData(updated);
+    onUpdateCapstone(updated);
+  };
+
   return (
     <div className="space-y-16 pb-20">
       <section className="bg-[#1e2530] text-white py-20 px-4 sm:px-6 lg:px-8 border-b-4 border-[#f5c518]">
@@ -1067,7 +1109,140 @@ function CapstonePage({ capstone }) {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      {/* Work Samples Section (Google Drive PDFs & YouTube Videos) */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <h2 className="text-2xl font-black text-slate-900">Capstone Deliverables</h2>
+          <span className="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-600 rounded-full">
+            {capstone.deliverables.length} Attached Documents & Videos
+          </span>
+        </div>
+
+        <div className="space-y-12">
+          {capstone.deliverables.map((sample, idx) => (
+            <div key={idx} className="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div className="flex items-center space-x-3">
+                  <div className={`p-3 rounded-2xl ${sample.type === 'pdf' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'} font-bold`}>
+                    {sample.type === 'pdf' ? '📄' : '🎥'}
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sample #{idx + 1} ({sample.type.toUpperCase()})</span>
+                    {editMode ? (
+                      <input 
+                        type="text"
+                        value={sample.title}
+                        onChange={(e) => handleSampleChange(idx, 'title', e.target.value)}
+                        className="text-lg font-bold text-slate-900 bg-amber-50 border border-amber-300 rounded px-2 py-1 w-full mt-1"
+                      />
+                    ) : (
+                      <h3 className="text-lg font-bold text-slate-900">{sample.title}</h3>
+                    )}
+                  </div>
+                </div>
+
+                <a 
+                  href={sample.url} 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center space-x-2 transition-colors self-start sm:self-auto"
+                >
+                  <span>Open Raw Link ↗</span>
+                </a>
+              </div>
+
+              {editMode ? (
+                <div>
+                  <label className="text-xs font-bold text-slate-600 block mb-1">Edit Summary:</label>
+                  <textarea 
+                    value={sample.summary}
+                    onChange={(e) => handleSampleChange(idx, 'summary', e.target.value)}
+                    className="w-full p-3 text-xs bg-amber-50 border border-amber-300 rounded-lg"
+                    rows="3"
+                  />
+                </div>
+              ) : (
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  {sample.summary}
+                </p>
+              )}
+
+              {/* Embedded Viewer (Google Drive PDF iframe or YouTube Player) */}
+              
+              <div className="bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-800 p-2">
+                <div className="text-[11px] text-slate-400 px-3 py-1 flex items-center justify-between">
+                  <span>
+                    Embedded{" "}
+                    {sample.type === "pdf"
+                      ? "Google Drive PDF Document"
+                      : "YouTube Video Player"}
+                  </span>
+
+                  <span className="text-amber-400 font-mono text-[10px]">
+                    Live Preview
+                  </span>
+                </div>
+
+                <div
+                  className={`w-full bg-slate-950 rounded-xl overflow-hidden relative ${
+                    sample.type === "pdf" ? "h-[600px]" : "aspect-video"
+                  }`}
+                >
+                  {sample.type === "pdf" ? (
+                    <iframe
+                      src={sample.url
+                        .replace(/\/view(\?.*)?$/, "/preview")
+                        .replace(/\/edit(\?.*)?$/, "/preview")}
+                      title={sample.title}
+                      className="w-full h-full border-0 rounded-lg"
+                      allow="autoplay"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <iframe
+                      src={sample.url}
+                      title={sample.title}
+                      className="w-full h-full border-0 rounded-lg"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+
+                {sample.type === "pdf" && (
+                  <div className="flex justify-end px-3 py-2">
+                    <a
+                      href={sample.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-amber-400 hover:text-amber-300 text-xs font-semibold transition-colors"
+                    >
+                      Open PDF in a new tab ↗
+                    </a>
+                  </div>
+                )}
+              </div>
+
+
+              {editMode && (
+                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200">
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Edit Google Drive / YouTube URL:</label>
+                  <input 
+                    type="text"
+                    value={sample.url}
+                    onChange={(e) => handleSampleChange(idx, 'url', e.target.value)}
+                    className="w-full p-2 text-xs bg-white border border-slate-300 rounded-lg font-mono"
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <h2 className="text-2xl font-black text-slate-900">Capstone Deliverables</h2>
         {capstone.deliverables.map((item, idx) => (
           <div key={idx} className="bg-white rounded-3xl shadow-xl border border-slate-200 p-8 space-y-4">
@@ -1083,7 +1258,7 @@ function CapstonePage({ capstone }) {
             </a>
           </div>
         ))}
-      </section>
+      </section> */}
     </div>
   );
 }
